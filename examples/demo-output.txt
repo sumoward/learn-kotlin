@@ -1,0 +1,100 @@
+🌅 Oscar's morning board — 0/5 done, 0%, ☆
+  1. ⬜ 👕 Get dressed (target 5m) — to do
+  2. ⬜ 🥣 Eat breakfast (target 10m) — to do
+  3. ⬜ 🪥 Brush teeth (target 2m) — to do
+  4. ⬜ 🎒 Pack school bag (target 3m) — to do
+  5. ⬜ 👟 Shoes and coat (target 3m) — to do
+  Next up: 👕 Get dressed
+
+🌅 Oscar's morning board — 1/5 done, 20%, ★★
+  1. ✅ 👕 Get dressed (target 5m) — done in 4m ★★
+  2. ⬜ 🥣 Eat breakfast (target 10m) — to do
+  3. ⬜ 🪥 Brush teeth (target 2m) — to do
+  4. ⬜ 🎒 Pack school bag (target 3m) — to do
+  5. ⬜ 👟 Shoes and coat (target 3m) — to do
+  Next up: 🥣 Eat breakfast
+
+🌅 Oscar's morning board — 2/5 done, 40%, ★★★★
+  1. ✅ 👕 Get dressed (target 5m) — done in 4m ★★
+  2. ✅ 🥣 Eat breakfast (target 10m) — done in 9m ★★
+  3. ⬜ 🪥 Brush teeth (target 2m) — to do
+  4. ⬜ 🎒 Pack school bag (target 3m) — to do
+  5. ⬜ 👟 Shoes and coat (target 3m) — to do
+  Next up: 🪥 Brush teeth
+
+🌅 Oscar's morning board — 3/5 done, 60%, ★★★★★★
+  1. ✅ 👕 Get dressed (target 5m) — done in 4m ★★
+  2. ✅ 🥣 Eat breakfast (target 10m) — done in 9m ★★
+  3. ✅ 🪥 Brush teeth (target 2m) — done in 2m ★★
+  4. ⬜ 🎒 Pack school bag (target 3m) — to do
+  5. ⬜ 👟 Shoes and coat (target 3m) — to do
+  Next up: 🎒 Pack school bag
+
+🌅 Oscar's morning board — 4/5 done, 80%, ★★★★★★★★
+  1. ✅ 👕 Get dressed (target 5m) — done in 4m ★★
+  2. ✅ 🥣 Eat breakfast (target 10m) — done in 9m ★★
+  3. ✅ 🪥 Brush teeth (target 2m) — done in 2m ★★
+  4. ✅ 🎒 Pack school bag (target 3m) — done in 3m ★★
+  5. ⬜ 👟 Shoes and coat (target 3m) — to do
+  Next up: 👟 Shoes and coat
+
+🌅 Oscar's morning board — 5/5 done, 100%, ★★★★★★★★★★
+  1. ✅ 👕 Get dressed (target 5m) — done in 4m ★★
+  2. ✅ 🥣 Eat breakfast (target 10m) — done in 9m ★★
+  3. ✅ 🪥 Brush teeth (target 2m) — done in 2m ★★
+  4. ✅ 🎒 Pack school bag (target 3m) — done in 3m ★★
+  5. ✅ 👟 Shoes and coat (target 3m) — done in 2m ★★
+  🎉 All done — shoes on, out the door!
+
+Oscar finished with ★★★★★★★★★★ (10 stars)
+
+🌅 Padraig's morning board — 0/5 done, 0%, ☆
+  1. ⬜ 👕 Get dressed (target 5m) — to do
+  2. ⬜ 🥣 Eat breakfast (target 10m) — to do
+  3. ⬜ 🪥 Brush teeth (target 2m) — to do
+  4. ⬜ 🎒 Pack school bag (target 3m) — to do
+  5. ⬜ 👟 Shoes and coat (target 3m) — to do
+  Next up: 👕 Get dressed
+
+🌅 Padraig's morning board — 1/5 done, 20%, ★
+  1. ✅ 👕 Get dressed (target 5m) — done in 6m ★
+  2. ⬜ 🥣 Eat breakfast (target 10m) — to do
+  3. ⬜ 🪥 Brush teeth (target 2m) — to do
+  4. ⬜ 🎒 Pack school bag (target 3m) — to do
+  5. ⬜ 👟 Shoes and coat (target 3m) — to do
+  Next up: 🥣 Eat breakfast
+
+🌅 Padraig's morning board — 2/5 done, 40%, ★★
+  1. ✅ 👕 Get dressed (target 5m) — done in 6m ★
+  2. ✅ 🥣 Eat breakfast (target 10m) — done in 12m ★
+  3. ⬜ 🪥 Brush teeth (target 2m) — to do
+  4. ⬜ 🎒 Pack school bag (target 3m) — to do
+  5. ⬜ 👟 Shoes and coat (target 3m) — to do
+  Next up: 🪥 Brush teeth
+
+🌅 Padraig's morning board — 3/5 done, 60%, ★★★★★
+  1. ✅ 👕 Get dressed (target 5m) — done in 6m ★
+  2. ✅ 🥣 Eat breakfast (target 10m) — done in 12m ★
+  3. ✅ 🪥 Brush teeth (target 2m) — done in 1m ★★★
+  4. ⬜ 🎒 Pack school bag (target 3m) — to do
+  5. ⬜ 👟 Shoes and coat (target 3m) — to do
+  Next up: 🎒 Pack school bag
+
+🌅 Padraig's morning board — 4/5 done, 80%, ★★★★★★
+  1. ✅ 👕 Get dressed (target 5m) — done in 6m ★
+  2. ✅ 🥣 Eat breakfast (target 10m) — done in 12m ★
+  3. ✅ 🪥 Brush teeth (target 2m) — done in 1m ★★★
+  4. ✅ 🎒 Pack school bag (target 3m) — done in 4m ★
+  5. ⬜ 👟 Shoes and coat (target 3m) — to do
+  Next up: 👟 Shoes and coat
+
+🌅 Padraig's morning board — 5/5 done, 100%, ★★★★★★★★
+  1. ✅ 👕 Get dressed (target 5m) — done in 6m ★
+  2. ✅ 🥣 Eat breakfast (target 10m) — done in 12m ★
+  3. ✅ 🪥 Brush teeth (target 2m) — done in 1m ★★★
+  4. ✅ 🎒 Pack school bag (target 3m) — done in 4m ★
+  5. ✅ 👟 Shoes and coat (target 3m) — done in 3m ★★
+  🎉 All done — shoes on, out the door!
+
+Padraig finished with ★★★★★★★★ (8 stars)
+

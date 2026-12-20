@@ -1,0 +1,5 @@
+build/
+.gradle/
+*.class
+routine-board.txt
+local.properties
