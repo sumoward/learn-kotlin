@@ -1,45 +1,48 @@
-# AI Lessons Learned — learn-kotlin
+# AI Lessons Learned
 
-## What the AI got wrong
+## Verify the build, not just the source
 
-- **Assumed a JDK existed.** The build environment had no Java at all, so
-  the first plan (just run Gradle) was dead on arrival. Fix: downloaded
-  Temurin JDK 21 and the Kotlin 2.1.21 compiler into the workspace and
-  compiled/tested directly with `kotlinc` + the JUnit Platform console
-  launcher, while still shipping a normal `build.gradle.kts` for humans.
-- **Emoji turned into `?` in the demo capture.** The JVM's default stdout
-  encoding in that shell was not UTF-8, so every emoji/star printed as `?`
-  even though the strings were correct. Fix: `-Dstdout.encoding=UTF-8`
-  (and `LANG=C.UTF-8`) when capturing; a reminder that "the code is right"
-  and "the terminal shows it right" are different claims.
-- **PATH export silently failed** (`java: command not found` after
-  exporting `JAVA_HOME=~/...` and prepending to `PATH` in the same command),
-  while `kotlinc` still worked because it reads `JAVA_HOME` itself. Using
-  the full `java` path removed the ambiguity.
-- **The Android half cannot be compiled here** (no Android SDK). Rather
-  than pretend, the Compose/Room code is kept small, uses only stable APIs,
-  and is labelled source-complete-but-uncompiled in the README and file
-  header. The tested core is what the UI renders, which is the part that
-  can actually be verified.
+The original build log records testing with `kotlinc` and the JUnit
+console when Java and Gradle were not initially available. In the review,
+JDK 21 and Gradle 8.12.1 ran the repository build. Maven Central returned
+HTTP 429; Google's mirror served the same dependency. The
+[init script](https://github.com/sumoward/learn-kotlin/blob/master/.github/maven-central-mirror.init.gradle)
+handles Maven Central repositories declared in settings or in a project.
+CI also checks the console transcript: the original capture needed a
+UTF-8 stdout fix before its emoji and stars rendered correctly.
 
-## What Kotlin taught
+## A passing demo didn't verify an interactive app
 
-- **Sealed types make the compiler a checklist.** `StepState` as a sealed
-  interface means every `when` (console marker, Compose button, save-file
-  writer, Room mapper) is exhaustive; adding a `Skipped` state would break
-  compilation in exactly the places that must handle it.
-- **StateFlow is the Compose contract.** Publishing a fresh immutable
-  `ChildBoard` per tap (`MutableStateFlow.update` + `copy`) is precisely
-  what `collectAsStateWithLifecycle` wants — the same state object is
-  trivially assertable in JVM tests, no UI test needed for logic.
-- **Value classes are free type safety.** `@JvmInline value class Stars`
-  with `operator fun plus` stops star counts being added to minutes, with
-  no wrapper object at runtime.
-- **Null safety shapes the API.** `nextStep: BoardEntry?` forces the
-  "all done" branch to exist in both UIs; `toIntOrNull` + `mapNotNull`
-  makes save-file parsing total — corrupt lines are skipped, never thrown.
-- **Coroutines replace timer threads.** `elapsedTicks` is a cold `Flow`
-  built on `delay`; the Compose `LaunchedEffect` collector cancelling on
-  leaving composition is the whole lifecycle story.
-- **Injected clock beats sleeping in tests.** `RoutineBoard` takes a
-  `() -> Int` minute clock, so star-band tests are instant and exact.
+The demo never reads stdin. The review piped a tap sequence into
+`gradle run` and got an unchanged board, while the generated launcher
+processed the inputs. The JavaExec task now assigns standard input from
+Java's `System.in` field (escaped with backticks in Kotlin). Test the
+documented entry point as well as the underlying program.
+
+## Atomic publication alone isn't an atomic transition
+
+`StateFlow.update` originally published a new list, but the tap decided
+the new entry before entering the update. Two taps could read the same
+Todo entry. The fix computes from the snapshot supplied to `update`
+instead; the regression test coordinates two writers so it exercises a
+retry. A collector test checks what a reader sees rather than treating
+the stream as a log of all events.
+
+## A file round-trip isn't a restart test
+
+The original round-trip kept a Doing step but didn't check what happened
+when the CLI clock restarted. The review compared a continuous run with
+a resumed one: the original app scored four minutes as zero after a
+restart. The save now records the clock as well as the board, and the
+test finishes a step across two CLI invocations.
+
+## Be precise about what Android code proves
+
+The Compose and Room files illustrate how an Android host could consume
+the core. They are not an Android build: `app/` is not registered in
+`settings.gradle.kts` and there is no Activity or manifest. A JVM pass
+doesn't verify Compose rendering or Room integration. The timer excerpt
+reads the host's clock relative to the recorded start instead of treating
+time since composition as time since the tap.
+
+See the [original build log](Build-Log) or return to [Learning Notes](Learning-Notes).

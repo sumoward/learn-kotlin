@@ -1,3 +1,4 @@
+// Illustrative Android excerpt; app/ is not included in settings.gradle.kts.
 package ie.ward.routine.android
 
 import androidx.compose.foundation.layout.Arrangement
@@ -31,19 +32,18 @@ import ie.ward.routine.asClock
 import ie.ward.routine.elapsedTicks
 import ie.ward.routine.label
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * Jetpack Compose board. It renders exactly the [RoutineBoard] state the JVM
  * tests cover: collect the StateFlow, draw it, send taps back. No business
  * logic lives in the UI.
  *
- * NOTE: this Android module is source-complete but was not compiled in the
- * environment that built the sample (no Android SDK there); the shared core
- * it drives is compiled and tested on the JVM. Open the project in Android
- * Studio to build the app.
+ * The host supplies the same [clockMinute] source it passes to [RoutineBoard].
+ * To resume a saved Doing state, keep the clock and start in the same time base.
  */
 @Composable
-fun RoutineBoardScreen(board: RoutineBoard, modifier: Modifier = Modifier) {
+fun RoutineBoardScreen(board: RoutineBoard, clockMinute: () -> Int, modifier: Modifier = Modifier) {
     val state by board.state.collectAsStateWithLifecycle()
 
     Column(
@@ -63,7 +63,7 @@ fun RoutineBoardScreen(board: RoutineBoard, modifier: Modifier = Modifier) {
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(state.entries, key = { it.step.id }) { entry ->
-                StepCard(entry = entry, onTap = { board.tap(entry.step.id) })
+                StepCard(entry = entry, clockMinute = clockMinute, onTap = { board.tap(entry.step.id) })
             }
         }
 
@@ -75,7 +75,7 @@ fun RoutineBoardScreen(board: RoutineBoard, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun StepCard(entry: BoardEntry, onTap: () -> Unit) {
+private fun StepCard(entry: BoardEntry, clockMinute: () -> Int, onTap: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -91,7 +91,7 @@ private fun StepCard(entry: BoardEntry, onTap: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 if (entry.state is StepState.Doing) {
-                    ElapsedTimer()
+                    ElapsedTimer(entry.state.startedAtMinute, clockMinute)
                 }
             }
             Button(
@@ -119,10 +119,11 @@ private fun StepCard(entry: BoardEntry, onTap: () -> Unit) {
 
 /** Live elapsed time for the step in progress, driven by the core Flow. */
 @Composable
-private fun ElapsedTimer() {
-    var elapsed by remember { mutableStateOf(Duration.ZERO) }
-    LaunchedEffect(Unit) {
-        elapsedTicks().collect { elapsed = it }
+private fun ElapsedTimer(startedAtMinute: Int, clockMinute: () -> Int) {
+    fun elapsedNow(): Duration = (clockMinute().toLong() - startedAtMinute).coerceAtLeast(0).minutes
+    var elapsed by remember(startedAtMinute) { mutableStateOf(elapsedNow()) }
+    LaunchedEffect(startedAtMinute, clockMinute) {
+        elapsedTicks().collect { elapsed = elapsedNow() }
     }
     Text(text = "⏳ ${elapsed.asClock()}", style = MaterialTheme.typography.bodyLarge)
 }

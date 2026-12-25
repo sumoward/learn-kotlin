@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.12.1"
+      - name: Build and test
+        run: gradle -I .github/maven-central-mirror.init.gradle --no-daemon --console=plain build
+      - name: Verify console demo
+        shell: bash
+        run: |
+          gradle -I .github/maven-central-mirror.init.gradle --no-daemon --console=plain run --args=--demo > "$RUNNER_TEMP/gradle-demo.log"
+          awk '
+            /^> Task :run$/ { demo = 1; next }
+            demo && /^(> Task |\[Incubating\] Problems report|Deprecated Gradle features|BUILD )/ { exit }
+            demo { print }
+          ' "$RUNNER_TEMP/gradle-demo.log" > "$RUNNER_TEMP/demo.txt"
+          python3 - "$RUNNER_TEMP/demo.txt" <<'PY'
+          import difflib
+          import sys
+          from pathlib import Path
+
+          expected = Path("examples/demo-output.txt").read_text(encoding="utf-8").strip("\n")
+          actual = Path(sys.argv[1]).read_text(encoding="utf-8").strip("\n")
+          if expected != actual:
+              sys.stderr.writelines(difflib.unified_diff(
+                  expected.splitlines(keepends=True), actual.splitlines(keepends=True),
+                  fromfile="examples/demo-output.txt", tofile="console demo",
+              ))
+              sys.exit(1)
+          print("Console demo matches examples/demo-output.txt")
+          PY

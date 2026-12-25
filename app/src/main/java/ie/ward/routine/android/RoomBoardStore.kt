@@ -1,3 +1,4 @@
+// Illustrative Android excerpt; app/ is not included in settings.gradle.kts.
 package ie.ward.routine.android
 
 import androidx.room.Dao
@@ -5,7 +6,6 @@ import androidx.room.Database
 import androidx.room.Entity
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
-import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import ie.ward.routine.BoardEntry

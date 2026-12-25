@@ -33,9 +33,10 @@ data class ChildBoard(
  * immutable [ChildBoard]; the UI never sees a half-updated list.
  *
  * [clockMinute] is injected so tests control time instead of sleeping.
+ * It should be safe to call again if a concurrent update wins first.
  */
 class RoutineBoard(
-    childName: String,
+    private val childName: String,
     private val clockMinute: () -> Int,
 ) {
     private val _state = MutableStateFlow(ChildBoard(childName))
@@ -43,50 +44,60 @@ class RoutineBoard(
 
     val board: ChildBoard get() = _state.value
 
-    /** Tap a step: Todo → Doing (starts its timer), Doing → Done (awards stars). */
-    fun tap(stepId: String): Result<BoardEntry> = runCatching {
-        val current = board.entry(stepId)
-            ?: throw NoSuchElementException("No step '$stepId' on ${board.childName}'s board")
-        val now = clockMinute()
-        val updated = when (val s = current.state) {
-            StepState.Todo -> current.copy(state = StepState.Doing(startedAtMinute = now))
-            is StepState.Doing -> {
-                val took = (now - s.startedAtMinute).coerceAtLeast(0)
-                current.copy(state = StepState.Done(took, starsFor(current.step, took)))
+    /** Tap a step: Todo → Doing → Done. Returns the committed entry, or null for an unknown step. */
+    fun tap(stepId: String): BoardEntry? {
+        var committed: BoardEntry? = null
+        _state.update { board ->
+            val current = board.entry(stepId)
+            if (current == null) {
+                committed = null
+                return@update board
             }
-            is StepState.Done -> current // tapping a finished step is a no-op
+            val updated = when (val state = current.state) {
+                StepState.Todo -> current.copy(state = StepState.Doing(startedAtMinute = clockMinute()))
+                is StepState.Doing -> {
+                    val took = (clockMinute().toLong() - state.startedAtMinute)
+                        .coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
+                    current.copy(state = StepState.Done(took, starsFor(current.step, took)))
+                }
+                is StepState.Done -> current
+            }
+            committed = updated
+            if (updated == current) board
+            else board.copy(entries = board.entries.map { if (it.step.id == stepId) updated else it })
         }
-        _state.update { b ->
-            b.copy(entries = b.entries.map { if (it.step.id == stepId) updated else it })
-        }
-        updated
+        return committed
     }
 
     /** Back to a fresh board for tomorrow. */
     fun reset() {
-        _state.value = ChildBoard(board.childName)
+        _state.update { ChildBoard(childName) }
     }
 
     /** Restore a previously saved board (see [BoardStore]). */
     fun restore(saved: ChildBoard) {
-        require(saved.childName == board.childName) {
-            "Saved board is for ${saved.childName}, not ${board.childName}"
+        require(saved.childName == childName) {
+            "Saved board is for ${saved.childName}, not $childName"
         }
-        _state.value = saved
+        val snapshot = saved.copy(entries = saved.entries.toList())
+        _state.update { snapshot }
     }
 }
 
 /**
  * A ticking elapsed-time flow for the step currently being done — the
- * coroutine behind the Compose timer. Emits once per [tick], starting at
+ * coroutine behind the Compose timer. Emits once per [interval], starting at
  * zero; cancelling the collector cancels the delay, no thread is blocked.
  */
-fun elapsedTicks(tick: Duration = 1.seconds): Flow<Duration> = flow {
-    var elapsed = Duration.ZERO
-    while (true) {
-        emit(elapsed)
-        delay(tick)
-        elapsed += tick
+fun elapsedTicks(interval: Duration = 1.seconds): Flow<Duration> {
+    require(interval.isPositive() && interval.isFinite()) { "Tick interval must be positive and finite" }
+    return flow {
+        var elapsed = Duration.ZERO
+        while (true) {
+            emit(elapsed)
+            delay(interval)
+            elapsed += interval
+        }
     }
 }
 

@@ -1,6 +1,4 @@
-// JVM core + console demo. The Android Compose UI lives in app/ and is built
-// with Android Studio (it needs the Android SDK); everything it renders is
-// the tested core in src/main.
+// JVM core + console demo. The Android excerpts in app/ are not built here.
 plugins {
     kotlin("jvm") version "2.1.21"
     application
@@ -15,6 +13,8 @@ dependencies {
 }
 
 application { mainClass.set("ie.ward.routine.MainKt") }
+
+tasks.named<JavaExec>("run") { standardInput = System.`in` }
 
 kotlin { jvmToolchain(21) }
 
