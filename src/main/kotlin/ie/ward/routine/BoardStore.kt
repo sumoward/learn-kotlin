@@ -1,9 +1,11 @@
 package ie.ward.routine
 
 import java.io.File
+import java.io.IOException
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException
+import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 
 /**
@@ -43,7 +45,7 @@ class FileBoardStore(private val file: File) : BoardStore {
                 appendLine("$escapedName|$stepId|$state|$minutes|$stars")
             }
         }
-        val target = file.toPath().toAbsolutePath()
+        val target = saveTarget()
         val directory = target.parent
         Files.createDirectories(directory)
         val temp = Files.createTempFile(directory, ".routine-board-", ".tmp")
@@ -56,6 +58,21 @@ class FileBoardStore(private val file: File) : BoardStore {
             }
         } finally {
             Files.deleteIfExists(temp)
+        }
+    }
+
+    private fun saveTarget(): Path {
+        var target = file.toPath().toAbsolutePath()
+        if (!Files.isSymbolicLink(target)) return target
+        try {
+            return target.toRealPath()
+        } catch (_: NoSuchFileException) {
+            // Follow dangling links as well so saving can create their target.
+            repeat(40) {
+                if (!Files.isSymbolicLink(target)) return target
+                target = target.parent.resolve(Files.readSymbolicLink(target))
+            }
+            throw IOException("Too many symbolic links resolving $file")
         }
     }
 

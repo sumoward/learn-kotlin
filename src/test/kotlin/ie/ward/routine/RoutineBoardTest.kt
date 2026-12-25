@@ -284,6 +284,32 @@ class RoutineBoardTest {
     }
 
     @Test
+    fun `saving through a symlink updates its target without replacing the link`() = withSaveFile { file ->
+        val target = File(file.parentFile, "target.txt")
+        val store = FileBoardStore(target)
+        store.save(ChildBoard("Oscar"), 2)
+        Files.createSymbolicLink(file.toPath(), target.toPath().fileName)
+
+        val linkedStore = FileBoardStore(file)
+        assertEquals(2, linkedStore.loadSnapshot("Oscar")?.clockMinute)
+        linkedStore.save(ChildBoard("Oscar"), 5)
+        assertTrue(Files.isSymbolicLink(file.toPath()))
+        assertEquals(5, store.loadSnapshot("Oscar")?.clockMinute)
+    }
+
+    @Test
+    fun `saving through a dangling symlink creates its target without replacing the link`() = withSaveFile { file ->
+        val target = File(file.parentFile, "saves/target.txt")
+        val relativeTarget = file.toPath().parent.relativize(target.toPath())
+        Files.createSymbolicLink(file.toPath(), relativeTarget)
+
+        val board = ChildBoard("Oscar")
+        FileBoardStore(file).save(board, 7)
+        assertTrue(Files.isSymbolicLink(file.toPath()))
+        assertEquals(FileBoardStore.Snapshot(board, 7), FileBoardStore(target).loadSnapshot("Oscar"))
+    }
+
+    @Test
     fun `failed file replacement leaves the target intact and removes the temporary file`() = withSaveFile { file ->
         assertTrue(file.mkdir())
         File(file, "keep.txt").writeText("unchanged")

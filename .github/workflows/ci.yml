@@ -29,7 +29,7 @@ jobs:
           gradle -I .github/maven-central-mirror.init.gradle --no-daemon --console=plain run --args=--demo > "$RUNNER_TEMP/gradle-demo.log"
           awk '
             /^> Task :run$/ { demo = 1; next }
-            demo && /^(> Task |\[Incubating\] Problems report|Deprecated Gradle features|BUILD )/ { exit }
+            demo && /^(> Task |gradle\/actions: Writing build results|\[Incubating\] Problems report|Deprecated Gradle features|BUILD )/ { exit }
             demo { print }
           ' "$RUNNER_TEMP/gradle-demo.log" > "$RUNNER_TEMP/demo.txt"
           python3 - "$RUNNER_TEMP/demo.txt" <<'PY'
