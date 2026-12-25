@@ -1,5 +1,5 @@
-// Android app module (Jetpack Compose + Room). Build with Android Studio;
-// it consumes the same core model/state as the JVM module in ../src.
+// Illustrative Android dependency excerpt, not included in settings.gradle.kts.
+// A separate Android host would consume the core model/state from ../src.
 // Plugins (com.android.application, org.jetbrains.kotlin.android,
 // org.jetbrains.kotlin.plugin.compose, com.google.devtools.ksp for Room)
 // are declared in the Android Studio project that hosts this module.

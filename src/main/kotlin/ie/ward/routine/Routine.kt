@@ -69,9 +69,9 @@ object MorningRoutine {
  */
 fun starsFor(step: RoutineStep, tookMinutes: Int): Stars {
     require(tookMinutes >= 0) { "tookMinutes cannot be negative: $tookMinutes" }
-    val targetMinutes = step.target.inWholeMinutes.toInt()
+    val targetMinutes = step.target.inWholeMinutes
     return when {
-        tookMinutes * 2 <= targetMinutes -> Stars(3)
+        tookMinutes.toLong() * 2 <= targetMinutes -> Stars(3)
         tookMinutes <= targetMinutes -> Stars(2)
         else -> Stars(1)
     }

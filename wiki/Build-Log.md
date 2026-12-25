@@ -15,9 +15,10 @@
    AI-Lessons-Learned).
 5. README rewritten with real demo output; ACCESSIBILITY.md already
    present; LICENSE / CODE_OF_CONDUCT (untouched) / CONTRIBUTING /
-   SECURITY / templates already in scaffold. CI staged at
-   `docs/github-actions-ci.yml` (GitHub App cannot write workflow files);
-   About/topics not exposed by the connector.
+   SECURITY / templates already in scaffold. CI was originally staged
+   outside the workflow directory; the review added the real
+   [CI workflow](https://github.com/sumoward/learn-kotlin/blob/master/.github/workflows/ci.yml).
+   About/topics were not exposed by the original connector.
 6. Wiki Home / Ideas / AI-Lessons-Learned / Build-Log written under
    `wiki/`; GitHub wiki UI publish still pending a browser session, same
    as Days 1–3.

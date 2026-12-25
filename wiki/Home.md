@@ -1,14 +1,16 @@
 # learn-kotlin
 
-Day 4 of 63 in the learn-repo sample-app series (Day 1 = 2026-12-17
-learn-rust, Day 63 = 2027-02-17 egg-timer-wear).
+The sample is a kids' morning routine board: start a step, advance time,
+finish the step, and earn stars. Run the console app on the JVM to see
+how a sealed state model, null safety, and coroutines work together.
+The Compose screen and Room store are illustrative Android excerpts,
+not an app you can build from this checkout.
 
-**Sample app:** Kids' morning routine board — Oscar and Padraig tap through
-get dressed / breakfast / brush teeth / pack bag / shoes and coat against
-per-step target times, earning stars. Plain-Kotlin core (sealed state,
-StateFlow, coroutines timer) tested on the JVM, a Jetpack Compose screen and
-Room store for Android, and a console version so it runs anywhere.
+1. [Setup and Build](Setup-and-Build) — play through a morning.
+2. [Topics and Structure](Topics-and-Structure) — trace a tap through the code.
+3. [Learning Notes](Learning-Notes) — try the exercises.
+4. [AI Lessons Learned](AI-Lessons-Learned) — see what the original build
+   and review found.
 
-- Run: `gradle run --args="--demo"`, `gradle run`, `gradle test` (10 tests)
-- Pages: [Ideas](Ideas), [AI-Lessons-Learned](AI-Lessons-Learned),
-  [Build-Log](Build-Log)
+See also [Ideas](Ideas), [Build Log](Build-Log), and the
+[repository README](<https://github.com/sumoward/learn-kotlin/blob/master/README.md>).

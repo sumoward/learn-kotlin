@@ -1,6 +1,10 @@
 package ie.ward.routine
 
 import java.io.File
+import java.io.IOException
+import java.io.PrintStream
+import java.nio.file.InvalidPathException
+import kotlin.system.exitProcess
 
 /**
  * Console version of the board — the same [RoutineBoard] state the Compose
@@ -8,17 +12,41 @@ import java.io.File
  *
  *   --demo            scripted morning for Oscar and Padraig (no input)
  *   (no args)         interactive: type a step number to tap it, q to quit
- *   --save <file>     persist the board to <file> after every tap
+ *   --save <file>     persist the board and simulated clock to <file>
  */
 fun main(args: Array<String>) {
-    val saveFile = args.indexOf("--save").takeIf { it >= 0 }
-        ?.let { File(args.getOrElse(it + 1) { "routine-board.txt" }) }
+    val status = runCli(args, ::readlnOrNull, System.out, System.err)
+    if (status != 0) exitProcess(status)
+}
 
-    if ("--demo" in args) {
-        demo()
-        return
+internal fun runCli(args: Array<String>, readLine: () -> String?, output: PrintStream, errors: PrintStream): Int {
+    fun usage(message: String): Int {
+        errors.println(message)
+        errors.println("Usage: learn-kotlin [--demo | --save <path>]")
+        return 2
     }
-    interactive(saveFile)
+
+    if (args.isEmpty()) return interactive(null, readLine, output, errors)
+    return when (args[0]) {
+        "--demo" -> {
+            if (args.size != 1) return usage("--demo does not take other arguments.")
+            demo(output)
+            0
+        }
+        "--save" -> {
+            val path = args.getOrNull(1)?.takeIf { it.isNotBlank() && !it.startsWith("--") }
+                ?: return usage("--save requires a path.")
+            if (args.size != 2) return usage("Unexpected argument: ${args[2]}")
+            val file = File(path)
+            try {
+                file.toPath()
+            } catch (_: InvalidPathException) {
+                return usage("Invalid save path.")
+            }
+            interactive(file, readLine, output, errors)
+        }
+        else -> usage("Unknown argument: ${args[0]}")
+    }
 }
 
 private fun render(board: ChildBoard): String = buildString {
@@ -35,7 +63,7 @@ private fun render(board: ChildBoard): String = buildString {
         ?: appendLine("  🎉 All done — shoes on, out the door!")
 }
 
-private fun demo() {
+private fun demo(output: PrintStream) {
     // A fake clock the script advances, so the demo is instant and repeatable.
     var minute = 7 * 60 + 30 // 07:30
     for ((name, times) in listOf(
@@ -43,40 +71,68 @@ private fun demo() {
         "Padraig" to listOf(6, 12, 1, 4, 3),
     )) {
         val board = RoutineBoard(name) { minute }
-        println(render(board.board))
+        output.println(render(board.board))
         for ((entry, took) in board.board.entries.zip(times)) {
             board.tap(entry.step.id)          // start
             minute += took
             board.tap(entry.step.id)          // finish
-            println(render(board.board))
+            output.println(render(board.board))
         }
-        println("${board.board.childName} finished with ${board.board.totalStars} (${board.board.totalStars.count} stars)\n")
+        output.println("${board.board.childName} finished with ${board.board.totalStars} (${board.board.totalStars.count} stars)\n")
     }
 }
 
-private fun interactive(saveFile: File?) {
+private fun interactive(saveFile: File?, readLine: () -> String?, output: PrintStream, errors: PrintStream): Int {
     var minute = 0
     val store = saveFile?.let(::FileBoardStore)
     val board = RoutineBoard("Oscar") { minute }
-    store?.load("Oscar")?.let { board.restore(it); println("(restored saved board)") }
+    try {
+        store?.loadSnapshot("Oscar")?.let { snapshot ->
+            board.restore(snapshot.board)
+            // Older saves only record when a step started, not how far the clock had advanced.
+            minute = snapshot.clockMinute ?: snapshot.board.entries.mapNotNull {
+                (it.state as? StepState.Doing)?.startedAtMinute
+            }.maxOrNull() ?: 0
+            output.println("(restored saved board)")
+        }
+    } catch (e: IOException) {
+        errors.println("Could not load saved board: ${e.message}")
+        return 1
+    }
 
-    println("Tap a step by number (tap again to finish it). +5 advances the clock 5 minutes, r resets, q quits.")
+    output.println("Tap a step by number (tap again to finish it). +5 advances the clock 5 minutes, r resets, q quits.")
     while (true) {
-        println(render(board.board))
-        print("> ")
-        val input = readlnOrNull()?.trim()?.lowercase() ?: break
+        output.println(render(board.board))
+        output.print("> ")
+        val input = readLine()?.trim()?.lowercase() ?: break
         when {
             input == "q" || input.isEmpty() -> break
             input == "r" -> board.reset()
-            input.startsWith("+") -> minute += input.drop(1).toIntOrNull() ?: 0
+            input.startsWith("+") -> {
+                val advance = input.drop(1).takeIf { digits -> digits.all { it in '0'..'9' } }?.toIntOrNull()
+                if (advance == null || advance > Int.MAX_VALUE - minute) {
+                    output.println("Use +N with a non-negative number of minutes that fits on the clock.")
+                    continue
+                }
+                minute += advance
+            }
             else -> {
-                val index = input.toIntOrNull()?.minus(1)
+                val index = input.toIntOrNull()?.takeIf { it > 0 }?.minus(1)
                 val entry = index?.let { board.board.entries.getOrNull(it) }
-                if (entry == null) println("Pick a number 1-${board.board.entries.size}, +N, r or q.")
-                else board.tap(entry.step.id).onFailure { println("⚠ ${it.message}") }
+                if (entry == null) {
+                    output.println("Pick a number 1-${board.board.entries.size}, +N, r or q.")
+                    continue
+                }
+                board.tap(entry.step.id)
             }
         }
-        store?.save(board.board)
+        try {
+            store?.save(board.board, minute)
+        } catch (e: IOException) {
+            errors.println("Could not save board: ${e.message}")
+            return 1
+        }
     }
-    println("Bye! Final board:\n${render(board.board)}")
+    output.println("Bye! Final board:\n${render(board.board)}")
+    return 0
 }
